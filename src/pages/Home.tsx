@@ -9,12 +9,12 @@ import { useAuth } from '../hooks/useAuth';
 
 //Datos de ejemplo para la estructura, se reemplazaran por el servicio
 const STATS = {
-    admin: [
+    Administrador: [
         { label: 'Reservas actuales', value: 6, detail: '2 en curso' },
         { label: 'Esta semana', value: 23, detail: '4 recurrentes' },
         { label: 'Pendientes', value: 3, detail: 'por aprobar' },
     ],
-    usuario: [
+    Profesor: [
         { label: 'Tus reservas de hoy', value: 6, detail: '2 en curso' },
         { label: 'Tu semana', value: 23, detail: '4 recurrentes' },
         { label: 'Tus pendientes', value: 3, detail: 'por aprobar' },
@@ -30,8 +30,8 @@ const AGENDA_HOY: { hora: string; titulo: string; detalle: string; estado: Estad
 
 const Home = () => {
     const { user } = useAuth();
-    const rol = user?.rol ?? 'usuario';
-    const esAdmin = rol === 'admin';
+    const rol = user?.rol ?? 'Profesor';
+    const esAdmin = rol === 'Administrador';
 
     return (
         <>

@@ -18,7 +18,7 @@ export const ProtectedRoute = () => {
 export const AdminRoute = () => {
   const { user } = useAuth();
 
-  if (user?.rol !== 'admin') {
+  if (user?.rol !== 'Administrador') {
     return <Navigate to="/Home" replace />;
   }
   return <Outlet />;

@@ -24,12 +24,12 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Catálogo de Espacios', to: '/catalogo' },
       { label: 'Reservas', to: '/reservas' },
-      { label: 'Reportes', to: '/reportes', roles: ['admin'] },
+      { label: 'Reportes', to: '/reportes', roles: ['Administrador'] },
       { label: 'Asistencia', to: '/asistencia' },
     ],
   },
   {
-    roles: ['admin'],
+    roles: ['Administrador'],
     title: 'Centro Administrativo',
     items: [
       { label: 'Usuarios', to: '/usuarios' }, //Todo el crud de usuarios

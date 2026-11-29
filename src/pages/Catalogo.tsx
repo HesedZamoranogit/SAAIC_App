@@ -15,7 +15,7 @@ const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g,
 const Catalogo = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
-    const esAdmin = user?.rol === 'admin';
+    const esAdmin = user?.rol === 'Administrador';
 
     const { GetEspacios, error } = useEspacio();
     //null mientras no llega la primera respuesta

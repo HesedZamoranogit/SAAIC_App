@@ -4,7 +4,6 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import PasswordInput from '../components/ui/PasswordInput';
 import { useAuth } from '../hooks/useAuth';
-import { getErrorMessage } from '../Services/apiError';
 import { validateLogin, type LoginErrors } from '../validations/login.validate';
 
 const Login = () => {
