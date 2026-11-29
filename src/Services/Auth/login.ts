@@ -16,7 +16,7 @@ const toSession = (auth: AuthResponse): Session => ({
     email: auth.email,
     nombreCompleto: auth.nombreCompleto,
     idInstitucional: auth.idInstitucional,
-    rol: auth.roles.includes(ROL_API_ADMINISTRADOR) ? "admin" : "usuario",
+    rol: auth.roles.includes(ROL_API_ADMINISTRADOR) ? "Administrador" : "Profesor",
   },
 });
 
