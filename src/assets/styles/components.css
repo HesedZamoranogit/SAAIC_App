@@ -768,6 +768,34 @@
   gap: var(--space-4);
 }
 
+.cancelar-reserva-form {
+  grid-template-columns: 1fr;
+}
+
+.cancelar-reserva-form__motivo {
+  width: 100%;
+  min-height: 112px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  resize: vertical;
+}
+
+.cancelar-reserva-form__motivo:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cancelar-reserva-form__motivo:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-bg);
+  cursor: not-allowed;
+}
+
 .user-notice {
   display: flex;
   align-items: flex-start;

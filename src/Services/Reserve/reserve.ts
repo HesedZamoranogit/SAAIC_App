@@ -1,6 +1,8 @@
-import type { ApiResponse, PagedRequest, PagedResult} from "../../models/Api.types";
+import type { ApiResponse, PagedResult} from "../../models/Api.types";
 import type {
+  ReservasQuery,
   ReservaInstanciaDiaria,
+  CancelarReservaRequest,
   ReservePerPeriod,
   ReserveResponse,
   ReserveSemester,
@@ -87,7 +89,7 @@ export const getCalendario = async (
   }
 };
 
-export const getMisReservas = async (params:PagedRequest,): Promise<ApiResponse<PagedResult<ReserveResponse>>> => {
+export const getMisReservas = async (params: ReservasQuery): Promise<ApiResponse<PagedResult<ReserveResponse>>> => {
   try{
     const { data } = await api.get<ApiResponse<PagedResult<ReserveResponse>>>(
       "/reservas", {params}
@@ -102,3 +104,22 @@ export const getMisReservas = async (params:PagedRequest,): Promise<ApiResponse<
   }
 
 }
+
+export const cancelarReserva = async (
+  id: number,
+  request: CancelarReservaRequest,
+): Promise<ApiResponse<ReserveResponse>> => {
+  try {
+    const { data } = await api.post<ApiResponse<ReserveResponse>>(
+      `/Reservas/${id}/cancelar`,
+      request,
+    );
+    if (!data.success || !data.data) {
+      throw new Error(data.message ?? "No se pudo cancelar la reserva.");
+    }
+
+    return data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error, "No se pudo cancelar la reserva."), { cause: error });
+  }
+};

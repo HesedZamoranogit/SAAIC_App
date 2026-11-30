@@ -102,6 +102,17 @@ export type ReserveResponse = {
     instanciasHijas: []
 }
 
+export type CancelarReservaRequest = {
+  motivoCancelacion?: string;
+};
+
+export type ReservasQuery = {
+  PageNumber: number;
+  PageSize: number;
+  idUsuario?: string;
+  idEspacio?: number;
+};
+
 //Reserva de un dia concreto (ReservaInstanciaDiariaDto) - GET /Reservas/calendario
 export type ReservaInstanciaDiaria = {
   id: number,
