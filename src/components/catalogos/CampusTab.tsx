@@ -104,7 +104,7 @@ const CampusTab = () => {
         <>
             {/* Se muestra en la fila de las pestañas, a la derecha */}
             <TabsActions>
-                <Button onClick={() => abrirModal(null)}>+ Nuevo</Button>
+                <Button onClick={() => abrirModal(null)}>Nuevo</Button>
             </TabsActions>
 
             {aviso && (
