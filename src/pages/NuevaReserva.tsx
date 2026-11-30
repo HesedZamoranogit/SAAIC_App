@@ -11,6 +11,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useDisponibilidad } from '../hooks/useDisponibilidad';
 import { useEspacio } from '../hooks/useEspacio';
 import { useReserve } from '../hooks/useReserve';
+import { useUsuarios } from '../hooks/useUsuarios';
 import { TODOS_LOS_REGISTROS } from '../models/Api.types';
 import { esReservable, type EspacioResponse } from '../models/Espacio.types';
 import { DIAS_SEMANA, TIPO_RESERVA, type ReserveResponse } from '../models/reserve.type';
@@ -48,8 +49,9 @@ const NuevaReserva = () => {
 
     const { GetEspacios, error: espaciosError } = useEspacio();
     const { ReservePerPeriod, ReserveShift, ReserveSemester, loading, error } = useReserve();
+    const { usuarios, loading: usuariosLoading, error: usuariosError } = useUsuarios();
 
-    //El catalogo manda el espacio elegido en ?espacio=ID
+    //El catalogo manda el espacio elegido en ?espacio=ID. El responsable arranca con el usuario que reserva
     const valoresIniciales = (): ReservaFormValues => ({
         idEspacio: searchParams.get('espacio') ?? '',
         responsableEvento: user?.nombreCompleto ?? '',
@@ -83,6 +85,9 @@ const NuevaReserva = () => {
     const reservables = (espacios ?? []).filter(esReservable);
     const espacioSeleccionado = reservables.find((espacio) => String(espacio.id) === values.idEspacio);
     const cargandoEspacios = espacios === null;
+
+    //La API guarda al responsable solo por su nombre: dos usuarios con el mismo nombre son la misma opcion
+    const responsables = [...new Set(usuarios.map((usuario) => usuario.nombreCompleto))];
 
     const esPeriodo = values.tipo === TIPO_RESERVA.PorPeriodo;
     const esJornada = values.tipo === TIPO_RESERVA.PorJornada;
@@ -196,7 +201,7 @@ const NuevaReserva = () => {
         );
     }
 
-    const formError = error ?? espaciosError;
+    const formError = error ?? espaciosError ?? usuariosError;
     const horarioEspacio = espacioSeleccionado
         ? `${formatHora(espacioSeleccionado.horaApertura)} – ${formatHora(espacioSeleccionado.horaCierre)}`
         : undefined;
@@ -227,14 +232,16 @@ const NuevaReserva = () => {
                             error={fieldErrors.idEspacio}
                             disabled={loading || cargandoEspacios}
                         />
-                        <Input
+                        <Select
                             label="Responsable del evento"
                             name="responsableEvento"
+                            placeholder={usuariosLoading ? 'Cargando...' : 'Selecciona un responsable'}
+                            options={responsables.map((nombre) => ({ value: nombre, label: nombre }))}
                             required
                             value={values.responsableEvento}
                             onChange={handleChange('responsableEvento')}
                             error={fieldErrors.responsableEvento}
-                            disabled={loading}
+                            disabled={loading || usuariosLoading}
                         />
 
                         <Input
