@@ -772,6 +772,10 @@
   grid-template-columns: 1fr;
 }
 
+.ver-motivo-cancelacion {
+  grid-template-columns: 1fr;
+}
+
 .cancelar-reserva-form__motivo {
   width: 100%;
   min-height: 112px;

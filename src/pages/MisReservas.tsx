@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import PageHeader from "../components/layout/PageHeader";
 import CancelarReservaModal from "../components/reserve/CancelarReservaModal";
+import VerMotivoCancelacionModal from "../components/reserve/VerMotivoCancelacionModal";
 import { useMisReservas } from "../hooks/useMisReservas";
 import type { ReserveResponse } from "../models/reserve.type";
 import Button from "../components/ui/Button";
@@ -15,6 +16,7 @@ import { getUsuarios } from "../Services/Auth/usuarios";
 
 const MisReservas = () => {
     const [reservaSeleccionada, setReservaSeleccionada] = useState<ReserveResponse | null>(null);
+    const [reservaMotivo, setReservaMotivo] = useState<ReserveResponse | null>(null);
     const [idUsuario, setIdUsuario] = useState("");
     const [idEspacio, setIdEspacio] = useState("");
     const [espacios, setEspacios] = useState<EspacioResponse[]>([]);
@@ -137,7 +139,14 @@ const MisReservas = () => {
             key: "id",
             header: "Acciones",
             render: (reserva) => reserva.estadoDescripcion.toLocaleLowerCase() === "cancelada"
-                ? "-"
+                ? (
+                    <Button
+                        variant="outline"
+                        onClick={() => setReservaMotivo(reserva)}
+                    >
+                        Ver motivo
+                    </Button>
+                )
                 : (
                     <Button
                         variant="danger"
@@ -252,6 +261,13 @@ const MisReservas = () => {
                         setReservaSeleccionada(null);
                     }}
                     onConfirm={handleConfirmarCancelacion}
+                />
+            )}
+
+            {reservaMotivo && (
+                <VerMotivoCancelacionModal
+                    reserva={reservaMotivo}
+                    onClose={() => setReservaMotivo(null)}
                 />
             )}
         </>
