@@ -7,13 +7,12 @@ import AuthProvider from './context/AuthProvider'
 //Inicializacion de Lazy Loading
 const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/Login'));
-const Catalogo = lazy(() => import('./pages/Catalogo'));
-const NuevoEspacio = lazy(() => import('./pages/NuevoEspacio'));
-const EditarEspacio = lazy(() => import('./pages/EditarEspacio'));
+const Consultar = lazy(() => import('./pages/Consultar'));
 const NuevaReserva = lazy(() => import('./pages/NuevaReserva'));
 const MisReservas= lazy(() => import('./pages/MisReservas'));
 const Reportes = lazy(() => import('./pages/Reportes'));
 const Usuarios = lazy(() => import('./pages/Usuarios'));
+const Catalogo = lazy(() => import('./pages/Catalogo'));
 
 function App() {
 
@@ -33,16 +32,15 @@ function App() {
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppLayout />}>
                   <Route path='/Home' element={<Home />} />
-                  <Route path='/catalogo' element={<Catalogo />} />
+                  <Route path='/consultar-espacios' element={<Consultar />} />
                   <Route path='/reservas/nueva' element={<NuevaReserva />} />
                   <Route path='/reservas' element={<MisReservas />} />
 
                   {/* Solo administrador */}
                   <Route element={<AdminRoute />}>
-                    <Route path='/espacios/nuevo' element={<NuevoEspacio />} />
-                    <Route path='/espacios/:id/editar' element={<EditarEspacio />} />
                     <Route path='/reportes' element={<Reportes />} />
                     <Route path='/usuarios' element={<Usuarios />} />
+                    <Route path='/catalogos' element={<Catalogo />} />
                   </Route>
                 </Route>
               </Route>
