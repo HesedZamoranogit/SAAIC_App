@@ -1,87 +1,37 @@
-import { useCallback, useEffect, useState } from "react";
-import type { PagedResult } from "../models/Api.types";
-import type { UsuarioResponse } from "../models/Usuario.types";
+import { useEffect, useState } from "react";
+import { TODOS_LOS_REGISTROS } from "../models/Api.types";
+import type { UsuarioResponse } from "../models/Auth.types";
 import { getUsuarios } from "../Services/Auth/usuarios";
 
-const PAGE_SIZE = 10;
-
-type FiltrosUsuarios = {
-  rol: string;
-  busqueda: string;
-};
-
+//Carga al montar todos los usuarios activos para llenar el Select de responsable del evento
 export function useUsuarios() {
-  const [pageData, setPageData] = useState<PagedResult<UsuarioResponse> | null>(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [filtros, setFiltros] = useState<FiltrosUsuarios>({ rol: "", busqueda: "" });
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+    const [usuarios, setUsuarios] = useState<UsuarioResponse[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
+    useEffect(() => {
+        //Evita actualizar el estado si el usuario sale de la pantalla antes de la respuesta
+        let active = true;
 
-    getUsuarios({
-      PageNumber: pageNumber,
-      PageSize: PAGE_SIZE,
-      rol: filtros.rol || undefined,
-      busqueda: filtros.busqueda || undefined,
-    })
-      .then((response) => {
-        if (active && response.data) setPageData(response.data);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "No se pudieron obtener los usuarios.",
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+        getUsuarios(TODOS_LOS_REGISTROS)
+            .then((response) => {
+                if (active) setUsuarios(response.data?.items ?? []);
+            })
+            .catch((error) => {
+                if (active) setError((error as Error).message);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
 
-    return () => {
-      active = false;
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    return {
+        usuarios,
+        loading,
+        error
     };
-  }, [filtros, pageNumber, refreshKey]);
-
-  const buscar = useCallback((nuevosFiltros: FiltrosUsuarios) => {
-    setLoading(true);
-    setError(null);
-    setFiltros({
-      rol: nuevosFiltros.rol,
-      busqueda: nuevosFiltros.busqueda.trim(),
-    });
-    setPageNumber(1);
-    setRefreshKey((current) => current + 1);
-  }, []);
-
-  const cambiarPagina = (nuevaPagina: number) => {
-    setLoading(true);
-    setError(null);
-    setPageNumber(nuevaPagina);
-  };
-
-  const recargar = () => {
-    setLoading(true);
-    setError(null);
-    setRefreshKey((current) => current + 1);
-  };
-
-  return {
-    usuarios: pageData?.items ?? [],
-    totalRecords: pageData?.totalRecords ?? 0,
-    pageNumber,
-    totalPages: pageData?.totalPages ?? 0,
-    hasPreviousPage: pageData?.hasPreviousPage ?? false,
-    hasNextPage: pageData?.hasNextPage ?? false,
-    cambiarPagina,
-    buscar,
-    recargar,
-    loading,
-    error,
-  };
 }

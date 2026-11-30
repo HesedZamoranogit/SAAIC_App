@@ -31,6 +31,9 @@ const Sidebar = ({ id, user, open = false, onNavigate, onLogout }: SidebarProps)
 
       <nav className="sidebar__nav" aria-label="Navegación principal">
         {NAV_GROUPS.map((group, index) => {
+          //Un grupo con roles solo lo ven esos roles; dentro, cada opcion se puede limitar igual
+          if (group.roles && !group.roles.includes(rol)) return null;
+
           const items = group.items.filter((item) => !item.roles || item.roles.includes(rol));
           if (items.length === 0) return null;
 

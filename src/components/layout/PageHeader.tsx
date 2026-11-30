@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 type PageHeaderProps = {
   title: string;
   subtitle?: string;
-  //Enlace para regresar, se muestra arriba del titulo (ej. "Volver al catálogo")
+  //Enlace para regresar, se muestra arriba del titulo (ej. "Volver a Consultar Espacios")
   back?: { to: string; label: string };
   //Botones o enlaces a la derecha del titulo
   actions?: ReactNode;
