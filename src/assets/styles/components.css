@@ -709,6 +709,84 @@
   background-color: var(--color-bg);
 }
 
+/* Botones dentro de una celda (ej. "Editar"): mas bajos para no estirar la fila */
+.table-scroll td .btn {
+  padding: var(--space-1) var(--space-3);
+}
+
+/* ---------- Tabs (control segmentado) ---------- */
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Fila de arriba: pestañas a la izquierda, botones (TabsActions) a la derecha */
+.tabs__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.tabs__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* Sin botones el lugar no ocupa espacio */
+.tabs__actions:empty {
+  display: none;
+}
+
+.tabs__list {
+  display: inline-flex;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.tabs__tab {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-ui);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.tabs__tab:hover:not(.tabs__tab--active) {
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-strong);
+}
+
+.tabs__tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabs__tab--active {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.tabs__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 /* ---------- Paginacion ---------- */
 
 .pagination {
@@ -760,6 +838,14 @@
 .modal__title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
+}
+
+/* Formulario de pagina (form-card) dentro de un modal: el modal ya es la tarjeta */
+.modal .form-card {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .user-form {

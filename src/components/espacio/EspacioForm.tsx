@@ -26,10 +26,12 @@ type EspacioFormProps = {
     error: string | null;
     //Se ejecuta solo si el formulario es valido, con los datos ya convertidos al formato de la API
     onSubmit: (dto: EspacioRequest) => void;
+    //Si se define, muestra el boton "Cancelar" (cierra el modal)
+    onCancel?: () => void;
 };
 
-//Formulario compartido por "Nuevo espacio" y "Editar espacio"
-const EspacioForm = ({ initialValues, submitLabel, loadingLabel, loading, error, onSubmit }: EspacioFormProps) => {
+//Formulario del modal de espacio: registrar uno nuevo o editar uno existente
+const EspacioForm = ({ initialValues, submitLabel, loadingLabel, loading, error, onSubmit, onCancel }: EspacioFormProps) => {
     const { campuses, tiposEspacio, loading: catalogosLoading, error: catalogosError } = useCatalogos();
 
     const [values, setValues] = useState<EspacioFormValues>(initialValues);
@@ -154,6 +156,11 @@ const EspacioForm = ({ initialValues, submitLabel, loadingLabel, loading, error,
             )}
 
             <div className="form-actions">
+                {onCancel && (
+                    <Button variant="outline" size="lg" onClick={onCancel} disabled={loading}>
+                        Cancelar
+                    </Button>
+                )}
                 <Button type="submit" size="lg" disabled={loading || catalogosLoading}>
                     {loading ? loadingLabel : submitLabel}
                 </Button>

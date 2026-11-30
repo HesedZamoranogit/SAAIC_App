@@ -163,7 +163,7 @@ const NuevaReserva = () => {
         setValues(valoresIniciales());
     };
 
-    const back = { to: '/catalogo', label: 'Volver al catálogo' };
+    const back = { to: '/consultar-espacios', label: 'Volver a Consultar Espacios' };
 
     if (creada) {
         const { reserva, mensaje } = creada;
@@ -184,8 +184,8 @@ const NuevaReserva = () => {
                     </p>
 
                     <div className="form-actions">
-                        <ButtonLink to="/catalogo" variant="secondary" size="lg">
-                            Volver al catálogo
+                        <ButtonLink to="/consultar-espacios" variant="secondary" size="lg">
+                            Volver a Consultar Espacios
                         </ButtonLink>
                         <Button size="lg" onClick={reiniciar}>
                             Hacer otra reserva

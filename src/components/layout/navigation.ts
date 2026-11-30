@@ -20,9 +20,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [{ label: 'Dashboard', to: '/Home' }],
   },
   {
-    title: 'Centro General',
+    title: 'Operacion',
     items: [
-      { label: 'Catálogo de Espacios', to: '/catalogo' },
+      { label: 'Consultar Espacios', to: '/consultar-espacios' },
       { label: 'Reservas', to: '/reservas' },
       { label: 'Reportes', to: '/reportes', roles: ['Administrador'] },
       { label: 'Asistencia', to: '/asistencia' },
@@ -30,10 +30,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     roles: ['Administrador'],
-    title: 'Centro Administrativo',
+    title: 'Administración',
     items: [
       { label: 'Usuarios', to: '/usuarios' }, //Todo el crud de usuarios
-      { label: 'Espacios', to: '/espacios' }, //aqui ira la agregacion de tipo de espacio, campus, y el espacio nuevamente en si
+      { label: 'Catalogos', to: '/catalogos' }, //aqui ira la agregacion de tipo de espacio, campus
     ],
   },
 ];
