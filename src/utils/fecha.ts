@@ -1,10 +1,13 @@
 const pad = (valor: number) => String(valor).padStart(2, '0');
 
-//Fecha de hoy como yyyy-MM-dd en hora local. toISOString() daria la fecha UTC y en la tarde-noche ya seria "manana"
-export const hoy = () => {
-  const ahora = new Date();
-  return `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}`;
-};
+//Date -> yyyy-MM-dd en hora local. toISOString() daria la fecha UTC y en la tarde-noche ya seria "manana"
+export const fechaLocal = (fecha: Date) => `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}`;
+
+//Fecha de hoy como yyyy-MM-dd en hora local
+export const hoy = () => fechaLocal(new Date());
+
+//Date -> "HH:mm:ss", el mismo formato de horaInicio/horaFin de la API para poder compararlas como texto
+export const horaLocal = (fecha: Date) => `${pad(fecha.getHours())}:${pad(fecha.getMinutes())}:${pad(fecha.getSeconds())}`;
 
 //"08:00:00" -> "08:00"
 export const formatHora = (hora: string) => hora.slice(0, 5);
@@ -23,6 +26,31 @@ export const formatFechaCorta = (fecha: string) => {
   const diaSemana = parte('weekday');
 
   return `${diaSemana.charAt(0).toUpperCase()}${diaSemana.slice(1)} ${parte('day')} ${parte('month')}`;
+};
+
+//"2026-10-22" -> "Mié 22" (encabezado de cada columna del calendario semanal)
+export const formatDiaCorto = (fecha: string) => {
+  const [diaSemana, dia] = formatFechaCorta(fecha).split(' ');
+  return `${diaSemana} ${dia}`;
+};
+
+//"2026-10-22" -> "Jueves 22 de octubre de 2026"
+export const formatFechaLarga = (fecha: string) => {
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  //es-MX pone coma despues del dia de la semana ("jueves, 22 de..."): se quita
+  const texto = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    .format(new Date(anio, mes - 1, dia))
+    .replace(',', '');
+
+  return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
+};
+
+//Lunes de la semana a la que pertenece una fecha yyyy-MM-dd
+export const inicioDeSemana = (fecha: string) => {
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  //getDay() cuenta domingo = 0, lunes = 1...; con (+6) % 7 queda lunes = 0 ... domingo = 6
+  const diasDesdeLunes = (new Date(anio, mes - 1, dia).getDay() + 6) % 7;
+  return sumarDias(fecha, -diasDesdeLunes);
 };
 
 //Suma (o resta, con valor negativo) dias a una fecha yyyy-MM-dd

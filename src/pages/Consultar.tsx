@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import plusIcon from '../assets/icons/plus.svg';
 import EspacioCard from '../components/catalog/EspacioCard';
 import EspacioFiltros from '../components/catalog/EspacioFiltros';
 import EspacioModal from '../components/espacio/EspacioModal';
 import PageHeader from '../components/layout/PageHeader';
 import Button from '../components/ui/Button';
+import Icon from '../components/ui/Icon';
 import { useAuth } from '../hooks/useAuth';
 import { useEspacio } from '../hooks/useEspacio';
 import { TODOS_LOS_REGISTROS } from '../models/Api.types';
@@ -138,7 +140,7 @@ const Consultar = () => {
                     //Solo el administrador puede registrar espacios (la API tambien lo exige)
                     esAdmin && (
                         <Button onClick={() => abrirModal(null)}>
-                            {/* Icono plus */}
+                            <Icon src={plusIcon} />
                             Nuevo Espacio
                         </Button>
                     )

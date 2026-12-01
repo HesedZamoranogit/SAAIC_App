@@ -1,76 +1,124 @@
 import { Link } from 'react-router-dom';
+import plusIcon from '../assets/icons/plus.svg';
 import AgendaItem from '../components/dashboard/AgendaItem';
+import CalendarioSemanal from '../components/dashboard/CalendarioSemanal';
+import ProximasReservas from '../components/dashboard/ProximasReservas';
 import StatCard from '../components/dashboard/StatCard';
 import PageHeader from '../components/layout/PageHeader';
 import { ButtonLink } from '../components/ui/Button';
 import Card from '../components/ui/Card';
-import type { Estado } from '../components/ui/StatusChip';
+import Icon from '../components/ui/Icon';
 import { useAuth } from '../hooks/useAuth';
+import { useDashboard } from '../hooks/useDashboard';
+import { useHoraActual } from '../hooks/useHoraActual';
+import { TIPO_RESERVA } from '../models/reserve.type';
+import { agruparPorDia, estadoSegunHora } from '../utils/dashboard';
+import { fechaLocal, formatFechaLarga, formatHora, formatRangoFechas, horaLocal, inicioDeSemana } from '../utils/fecha';
 
-//Datos de ejemplo para la estructura, se reemplazaran por el servicio
-const STATS = {
-    Administrador: [
-        { label: 'Reservas actuales', value: 6, detail: '2 en curso' },
-        { label: 'Esta semana', value: 23, detail: '4 recurrentes' },
-        { label: 'Pendientes', value: 3, detail: 'por aprobar' },
-    ],
-    Profesor: [
-        { label: 'Tus reservas de hoy', value: 6, detail: '2 en curso' },
-        { label: 'Tu semana', value: 23, detail: '4 recurrentes' },
-        { label: 'Tus pendientes', value: 3, detail: 'por aprobar' },
-    ],
-};
-
-const AGENDA_HOY: { hora: string; titulo: string; detalle: string; estado: Estado }[] = [
-    { hora: '08:00', titulo: 'Clase de teatro', detalle: 'Aula 3 · Mtra. Luna · 25 personas', estado: 'Confirmada' },
-    { hora: '13:00', titulo: 'Conferencia de cultura regional', detalle: 'Foro A · Lic. Ramírez · 120 personas', estado: 'Confirmada' },
-    { hora: '16:00', titulo: 'Ensayo de banda', detalle: 'Aula 7 · Prof. Ortega · 18 personas', estado: 'Pendiente' },
-    { hora: '18:00', titulo: 'Reunión de coordinación', detalle: 'Sala de juntas · Cultura', estado: 'Confirmada' },
-];
+//Cuantas reservas muestra la tarjeta de proximas del administrador
+const MAX_PROXIMAS = 3;
 
 const Home = () => {
     const { user } = useAuth();
-    const rol = user?.rol ?? 'Profesor';
-    const esAdmin = rol === 'Administrador';
+    const esAdmin = user?.rol === 'Administrador';
+
+    const ahora = useHoraActual();
+    const fechaHoy = fechaLocal(ahora);
+    const horaAhora = horaLocal(ahora);
+    const lunes = inicioDeSemana(fechaHoy);
+
+    //El administrador ve las reservas de todos; el profesor solo las suyas
+    const { reservas, loading, error } = useDashboard(lunes, esAdmin ? undefined : user?.id);
+    const listo = !loading && !error;
+
+    //Todo lo siguiente se calcula a partir de `reservas` en cada render: no se guarda en otro useState
+    const reservasHoy = reservas.filter((r) => r.fecha === fechaHoy);
+    const enCurso = reservasHoy.filter((r) => estadoSegunHora(r, fechaHoy, horaAhora) === 'En curso').length;
+    const recurrentes = reservas.filter((r) => r.tipoReserva === TIPO_RESERVA.RecurrenteSemestral).length;
+    //La API las regresa ordenadas por fecha y hora, asi que las primeras que no han empezado son las proximas
+    const proximas = reservas
+        .filter((r) => estadoSegunHora(r, fechaHoy, horaAhora) === 'Confirmada')
+        .slice(0, MAX_PROXIMAS);
+    const dias = agruparPorDia(lunes, reservas);
+
+    const renderCalendario = () => {
+        if (error) {
+            return (
+                <p className="slot-message slot-message--error" role="alert">
+                    {error}
+                </p>
+            );
+        }
+        if (loading) {
+            return (
+                <p className="slot-message" role="status">
+                    Cargando reservas...
+                </p>
+            );
+        }
+        return <CalendarioSemanal dias={dias} fechaHoy={fechaHoy} />;
+    };
+
+    const renderAgenda = () => {
+        if (!listo) return <p className="slot-message">—</p>;
+        if (reservasHoy.length === 0) return <p className="slot-message">No hay reservas hoy.</p>;
+
+        return (
+            <ul className="agenda-list" role="list">
+                {reservasHoy.map((r) => (
+                    <AgendaItem
+                        key={r.id}
+                        hora={formatHora(r.horaInicio)}
+                        titulo={r.descripcion}
+                        detalle={`${r.nombreEspacio} · ${r.responsableEvento} · ${r.maximoAsistentes} personas`}
+                        estado={estadoSegunHora(r, fechaHoy, horaAhora)}
+                    />
+                ))}
+            </ul>
+        );
+    };
 
     return (
         <>
             <PageHeader
-                title="Home"
-                subtitle="Jueves 22 de octubre de 2026 · Campus Navojoa Sur"
+                title="Dashboard"
+                subtitle={formatFechaLarga(fechaHoy)}
                 actions={
                     <ButtonLink to="/reservas/nueva">
-                        {/* Icono plus */}
+                        <Icon src={plusIcon} />
                         Nueva reserva
                     </ButtonLink>
                 }
             />
 
             <section className="stats-grid" aria-label="Resumen de reservas">
-                {STATS[rol].map((stat) => (
-                    <StatCard key={stat.label} {...stat} />
-                ))}
+                <StatCard
+                    label={esAdmin ? 'Reservas actuales' : 'Tus reservas de hoy'}
+                    value={listo ? reservasHoy.length : '—'}
+                    detail={listo ? `${enCurso} en curso` : undefined}
+                />
+                <StatCard
+                    label={esAdmin ? 'Esta semana' : 'Tu semana'}
+                    value={listo ? reservas.length : '—'}
+                    detail={listo ? `${recurrentes} recurrentes` : undefined}
+                />
+                {esAdmin && <ProximasReservas reservas={proximas} fechaHoy={fechaHoy} listo={listo} />}
             </section>
 
             <div className={`dashboard__content${esAdmin ? ' dashboard__content--with-aside' : ''}`}>
                 <Card
-                    title="Semana del 20 al 24 de octubre"
+                    title={`Semana del ${formatRangoFechas(dias[0].fecha, dias[dias.length - 1].fecha)}`}
                     subtitle={esAdmin ? 'Ocupación por espacio' : 'Tus reservas de la semana'}
                     className="dashboard__calendar"
                 >
-                    {/* Pendiente: componente de calendario semanal */}
-                    <div className="calendar-placeholder">Calendario semanal</div>
+                    {renderCalendario()}
                 </Card>
 
                 {esAdmin && (
                     <Card title="Hoy">
-                        <ul className="agenda-list" role="list">
-                            {AGENDA_HOY.map((item) => (
-                                <AgendaItem key={`${item.hora}-${item.titulo}`} {...item} />
-                            ))}
-                        </ul>
+                        {renderAgenda()}
                         <Link to="/reservas" className="card__link">
-                            Ver todas las solicitudes →
+                            Ver todas las reservas →
                         </Link>
                     </Card>
                 )}

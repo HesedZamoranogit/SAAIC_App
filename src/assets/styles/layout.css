@@ -36,21 +36,20 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Recuadro azul con el nombre: el ancho lo da el texto (padding a los lados) */
 .sidebar__logo {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 30px;
   height: 30px;
+  padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   background-color: var(--color-primary);
   color: var(--color-on-primary);
-}
-
-.sidebar__brand-name {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
 }
 
 .sidebar__brand-tagline {
@@ -99,9 +98,11 @@
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.sidebar__link .icon-slot {
+.sidebar__link .icon {
   width: 18px;
   height: 18px;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
 }
 
 .sidebar__link:hover {
@@ -112,6 +113,11 @@
 .sidebar__link.active {
   background-color: var(--color-primary-100);
   color: var(--color-primary-strong);
+}
+
+/* En el link activo el icono se pinta del mismo azul que el texto */
+.sidebar__link.active .icon {
+  color: inherit;
 }
 
 /* ---------- UserMenu (pie del sidebar) ---------- */
