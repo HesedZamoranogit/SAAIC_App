@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { SessionUser } from '../../models/Auth.types';
+import Icon from '../ui/Icon';
 import { NAV_GROUPS } from './navigation';
 import UserMenu from './UserMenu';
 
@@ -20,13 +21,8 @@ const Sidebar = ({ id, user, open = false, onNavigate, onLogout }: SidebarProps)
   return (
     <aside id={id} className={`sidebar${open ? ' sidebar--open' : ''}`}>
       <div className="sidebar__brand">
-        <div className="sidebar__logo" aria-hidden="true">
-          {/* Icono calendar */}
-        </div>
-        <div>
-          <p className="sidebar__brand-name">SAAIC</p>
-          <p className="sidebar__brand-tagline">Sistema de Reserva de Espacios</p>
-        </div>
+        <p className="sidebar__logo">SAAIC</p>
+        <p className="sidebar__brand-tagline">Sistema de Reserva de Espacios</p>
       </div>
 
       <nav className="sidebar__nav" aria-label="Navegación principal">
@@ -48,8 +44,7 @@ const Sidebar = ({ id, user, open = false, onNavigate, onLogout }: SidebarProps)
                 {items.map((item) => (
                   <li key={item.to}>
                     <NavLink to={item.to} className="sidebar__link" onClick={onNavigate}>
-                      {/* Icono de la seccion */}
-                      <span className="icon-slot" aria-hidden="true" />
+                      <Icon src={item.icon} />
                       {item.label}
                     </NavLink>
                   </li>

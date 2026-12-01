@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import plusIcon from '../../assets/icons/plus.svg';
 import { useTipoEspacio } from '../../hooks/useTipoEspacio';
 import type { PagedResult } from '../../models/Api.types';
 import type { TipoEspacioResponse } from '../../models/Catalogo.types';
 import Button from '../ui/Button';
+import Icon from '../ui/Icon';
 import Pagination from '../ui/Pagination';
 import Table, { type Column } from '../ui/Table';
 import { TabsActions } from '../ui/Tabs';
@@ -103,7 +105,10 @@ const TiposEspacioTab = () => {
         <>
             {/* Se muestra en la fila de las pestañas, a la derecha */}
             <TabsActions>
-                <Button onClick={() => abrirModal(null)}>Nuevo</Button>
+                <Button onClick={() => abrirModal(null)}>
+                    <Icon src={plusIcon} />
+                    Nuevo
+                </Button>
             </TabsActions>
 
             {aviso && (

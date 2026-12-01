@@ -94,6 +94,19 @@ a {
   color: currentColor;
 }
 
+/* Icono de components/ui/Icon.tsx: la mascara (mask-image, va en linea) recorta el fondo
+   con la forma del SVG, asi el icono toma el color del texto (currentColor) */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
 /* Escala tipográfica (frame de componentes) */
 .text-xs { font-size: var(--font-size-xs); }
 .text-sm { font-size: var(--font-size-sm); }

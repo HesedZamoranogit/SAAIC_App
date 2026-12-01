@@ -33,6 +33,14 @@
   box-shadow: var(--focus-ring);
 }
 
+/* Icono dentro de un boton (ej. el "+" de "Nueva reserva"). El margen negativo evita que
+   sus 20px hagan mas alto al boton que uno solo con texto; toma el color del texto */
+.btn .icon {
+  width: 20px;
+  height: 20px;
+  margin-block: -3px;
+}
+
 .btn:disabled,
 .btn[aria-disabled='true'] {
   opacity: 0.5;

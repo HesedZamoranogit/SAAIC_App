@@ -1,9 +1,9 @@
 import { useEffect, useId, useState, type ChangeEvent, type SubmitEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/layout/PageHeader';
 import DisponibilidadPanel from '../components/reserve/DisponibilidadPanel';
-import Button, { ButtonLink } from '../components/ui/Button';
-import Card from '../components/ui/Card';
+import ReservaRegistrada from '../components/reserve/ReservaRegistrada';
+import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import RadioGroup from '../components/ui/RadioGroup';
 import Select from '../components/ui/Select';
@@ -15,7 +15,7 @@ import { useUsuarios } from '../hooks/useUsuarios';
 import { TODOS_LOS_REGISTROS } from '../models/Api.types';
 import { esReservable, type EspacioResponse } from '../models/Espacio.types';
 import { DIAS_SEMANA, TIPO_RESERVA, type ReserveResponse } from '../models/reserve.type';
-import { formatFechaCorta, formatHora, hoy, toApiTime } from '../utils/fecha';
+import { formatHora, hoy, toApiTime } from '../utils/fecha';
 import {
     MAX_DIAS_JORNADA,
     validateReserva,
@@ -42,8 +42,12 @@ const DIAS = [
 //Campos que se editan con un input o select (texto)
 type TextField = Exclude<keyof ReservaFormValues, 'tipo' | 'dias'>;
 
+//Tiempo que se muestra el aviso de reserva registrada antes de regresar a Consultar Espacios
+const REDIRECCION_SEGUNDOS = 4;
+
 const NuevaReserva = () => {
     const { user } = useAuth();
+    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const diasLabelId = useId();
 
@@ -70,7 +74,8 @@ const NuevaReserva = () => {
     const [espacios, setEspacios] = useState<EspacioResponse[] | null>(null);
     const [values, setValues] = useState<ReservaFormValues>(valoresIniciales);
     const [fieldErrors, setFieldErrors] = useState<ReservaFieldErrors>({});
-    const [creada, setCreada] = useState<{ reserva: ReserveResponse; mensaje: string } | null>(null);
+    //Reserva recien registrada: muestra el aviso y bloquea el formulario mientras llega la redireccion
+    const [creada, setCreada] = useState<ReserveResponse | null>(null);
 
     useEffect(() => {
         const cargarEspacios = async () => {
@@ -80,6 +85,18 @@ const NuevaReserva = () => {
 
         cargarEspacios();
     }, [GetEspacios]);
+
+    //Unos segundos despues de registrar regresa a Consultar Espacios
+    useEffect(() => {
+        if (!creada) return;
+
+        const timer = setTimeout(() => navigate('/consultar-espacios'), REDIRECCION_SEGUNDOS * 1000);
+        //Cleanup: si el usuario se va antes (ej. con "Volver"), se cancela para no navegar dos veces
+        return () => clearTimeout(timer);
+    }, [creada, navigate]);
+
+    //Mientras se registra o ya se registro no se puede editar ni volver a enviar
+    const bloqueado = loading || creada !== null;
 
     //Solo se pueden reservar los espacios que no estan en mantenimiento
     const reservables = (espacios ?? []).filter(esReservable);
@@ -118,7 +135,7 @@ const NuevaReserva = () => {
 
     const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (loading) return;
+        if (bloqueado) return;
 
         const errors = validateReserva(values, espacioSeleccionado);
         setFieldErrors(errors);
@@ -157,49 +174,10 @@ const NuevaReserva = () => {
 
         //Si falla, el hook deja el mensaje en `error`
         const response = await solicitar();
-        if (response?.data) {
-            setCreada({ reserva: response.data, mensaje: response.message ?? 'La reserva quedó registrada.' });
-        }
-    };
-
-    const reiniciar = () => {
-        setCreada(null);
-        setFieldErrors({});
-        setValues(valoresIniciales());
+        if (response?.data) setCreada(response.data);
     };
 
     const back = { to: '/consultar-espacios', label: 'Volver a Consultar Espacios' };
-
-    if (creada) {
-        const { reserva, mensaje } = creada;
-        const variosDias = reserva.fechaInicio !== reserva.fechaFin;
-
-        return (
-            <>
-                <PageHeader title="Nueva Reserva" back={back} />
-
-                <Card title="Reserva registrada" subtitle={mensaje} className="reserva-confirmada">
-                    <p>
-                        {reserva.nombreEspacio} · {reserva.nombreCampus}
-                    </p>
-                    <p>
-                        {formatFechaCorta(reserva.fechaInicio)}
-                        {variosDias && ` – ${formatFechaCorta(reserva.fechaFin)}`} · {formatHora(reserva.horaInicio)} –{' '}
-                        {formatHora(reserva.horaFin)}
-                    </p>
-
-                    <div className="form-actions">
-                        <ButtonLink to="/consultar-espacios" variant="secondary" size="lg">
-                            Volver a Consultar Espacios
-                        </ButtonLink>
-                        <Button size="lg" onClick={reiniciar}>
-                            Hacer otra reserva
-                        </Button>
-                    </div>
-                </Card>
-            </>
-        );
-    }
 
     const formError = error ?? espaciosError ?? usuariosError;
     const horarioEspacio = espacioSeleccionado
@@ -230,7 +208,7 @@ const NuevaReserva = () => {
                             value={values.idEspacio}
                             onChange={handleChange('idEspacio')}
                             error={fieldErrors.idEspacio}
-                            disabled={loading || cargandoEspacios}
+                            disabled={bloqueado || cargandoEspacios}
                         />
                         <Select
                             label="Responsable del evento"
@@ -241,7 +219,7 @@ const NuevaReserva = () => {
                             value={values.responsableEvento}
                             onChange={handleChange('responsableEvento')}
                             error={fieldErrors.responsableEvento}
-                            disabled={loading || cargandoUsuarios}
+                            disabled={bloqueado || cargandoUsuarios}
                         />
 
                         <Input
@@ -253,7 +231,7 @@ const NuevaReserva = () => {
                             value={values.descripcion}
                             onChange={handleChange('descripcion')}
                             error={fieldErrors.descripcion}
-                            disabled={loading}
+                            disabled={bloqueado}
                         />
 
                         {esPeriodo && (
@@ -267,7 +245,7 @@ const NuevaReserva = () => {
                                     value={values.fecha}
                                     onChange={handleChange('fecha')}
                                     error={fieldErrors.fecha}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                                 <Input
                                     label="Hora inicio"
@@ -277,7 +255,7 @@ const NuevaReserva = () => {
                                     value={values.horaInicio}
                                     onChange={handleChange('horaInicio')}
                                     error={fieldErrors.horaInicio}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                                 <Input
                                     label="Hora fin"
@@ -287,7 +265,7 @@ const NuevaReserva = () => {
                                     value={values.horaFin}
                                     onChange={handleChange('horaFin')}
                                     error={fieldErrors.horaFin}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                             </div>
                         )}
@@ -304,7 +282,7 @@ const NuevaReserva = () => {
                                     value={values.fecha}
                                     onChange={handleChange('fecha')}
                                     error={fieldErrors.fecha}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                                 <Input
                                     label="Fecha fin (opcional)"
@@ -315,7 +293,7 @@ const NuevaReserva = () => {
                                     value={values.fechaFin}
                                     onChange={handleChange('fechaFin')}
                                     error={fieldErrors.fechaFin}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                             </>
                         )}
@@ -331,7 +309,7 @@ const NuevaReserva = () => {
                                     value={values.fecha}
                                     onChange={handleChange('fecha')}
                                     error={fieldErrors.fecha}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                                 <Input
                                     label="Fin del semestre"
@@ -342,7 +320,7 @@ const NuevaReserva = () => {
                                     value={values.fechaFin}
                                     onChange={handleChange('fechaFin')}
                                     error={fieldErrors.fechaFin}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                                 <Input
                                     label="Hora inicio"
@@ -352,7 +330,7 @@ const NuevaReserva = () => {
                                     value={values.horaInicio}
                                     onChange={handleChange('horaInicio')}
                                     error={fieldErrors.horaInicio}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
                                 <Input
                                     label="Hora fin"
@@ -362,7 +340,7 @@ const NuevaReserva = () => {
                                     value={values.horaFin}
                                     onChange={handleChange('horaFin')}
                                     error={fieldErrors.horaFin}
-                                    disabled={loading}
+                                    disabled={bloqueado}
                                 />
 
                                 <div className="field form-grid__full" role="group" aria-labelledby={diasLabelId}>
@@ -372,7 +350,7 @@ const NuevaReserva = () => {
                                     <div className="choice-group choice-group--compact">
                                         {DIAS.map(({ label, value }) => {
                                             const checked = (values.dias & value) !== 0;
-                                            const choiceClassName = ['choice', checked && 'choice--checked', loading && 'choice--disabled']
+                                            const choiceClassName = ['choice', checked && 'choice--checked', bloqueado && 'choice--disabled']
                                                 .filter(Boolean)
                                                 .join(' ');
 
@@ -382,7 +360,7 @@ const NuevaReserva = () => {
                                                         type="checkbox"
                                                         className="choice__input"
                                                         checked={checked}
-                                                        disabled={loading}
+                                                        disabled={bloqueado}
                                                         onChange={() => setField('dias', values.dias ^ value)}
                                                     />
                                                     {label}
@@ -406,7 +384,7 @@ const NuevaReserva = () => {
                             options={TIPO_OPTIONS}
                             value={values.tipo}
                             onChange={(tipo) => setField('tipo', tipo)}
-                            disabled={loading}
+                            disabled={bloqueado}
                         />
 
                         <Input
@@ -422,7 +400,7 @@ const NuevaReserva = () => {
                             value={values.maximoAsistentes}
                             onChange={handleChange('maximoAsistentes')}
                             error={fieldErrors.maximoAsistentes}
-                            disabled={loading}
+                            disabled={bloqueado}
                         />
                         <Input
                             label="Notas para seguridad"
@@ -430,7 +408,7 @@ const NuevaReserva = () => {
                             placeholder="Equipo a ingresar, accesos, etc."
                             value={values.notaSeguridad}
                             onChange={handleChange('notaSeguridad')}
-                            disabled={loading}
+                            disabled={bloqueado}
                         />
                     </div>
 
@@ -439,9 +417,10 @@ const NuevaReserva = () => {
                             {formError}
                         </p>
                     )}
+                    {creada && <ReservaRegistrada reserva={creada} segundos={REDIRECCION_SEGUNDOS} />}
 
                     <div className="form-actions">
-                        <Button type="submit" size="lg" disabled={loading || cargandoEspacios}>
+                        <Button type="submit" size="lg" disabled={bloqueado || cargandoEspacios}>
                             {loading ? 'Registrando...' : 'Registrar reserva'}
                         </Button>
                     </div>
