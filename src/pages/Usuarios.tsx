@@ -4,7 +4,7 @@ import PageHeader from '../components/layout/PageHeader';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
 import Table, { type Column } from '../components/ui/Table';
-import RegistrarUsuarioModal from '../components/users/RegistrarUsuarioModal';
+import RegistrarUsuarioModal from '../components/user/RegistrarUsuarioModal';
 import { useUsuarios } from '../hooks/useUsuarios';
 import type { UsuarioResponse } from '../models/Usuario.types';
 
@@ -94,11 +94,7 @@ const Usuarios = () => {
         />
       </div>
 
-      <p aria-live="polite">
-        {loading
-          ? 'Actualizando lista de usuarios...'
-          : `${totalRecords} ${totalRecords === 1 ? 'usuario' : 'usuarios'}`}
-      </p>
+
 
       {loading ? (
         <p role="status">Cargando usuarios...</p>
@@ -112,7 +108,6 @@ const Usuarios = () => {
             columns={columns}
             rows={usuarios}
             getRowKey={(usuario) => usuario.id}
-            caption="Usuarios registrados"
           />
 
           {totalPages > 1 && (

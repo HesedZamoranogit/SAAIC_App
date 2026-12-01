@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import MisDatosModal from '../users/MisDatosModal';
+import MisDatosModal from '../user/MisDatosModal';
 
 type UserMenuProps = {
   nombre: string;

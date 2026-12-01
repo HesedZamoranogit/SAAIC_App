@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
 import Modal from '../ui/Modal';
@@ -18,19 +18,18 @@ const RegistrarUsuarioModal = ({
   const { registrar, loading, error } = useRegisterUser();
   const [rol, setRol] = useState<RolSistema | ''>('');
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!rol) return;
 
     const form = event.currentTarget;
-    const values = new FormData(form);
 
     const request: RegistrarUsuarioRequest = {
-      idInstitucional: String(values.get('idInstitucional') ?? ''),
-      email: String(values.get('email') ?? ''),
-      password: String(values.get('password') ?? ''),
-      nombreCompleto: String(values.get('nombreCompleto') ?? ''),
-      departamento: String(values.get('departamento') ?? ''),
+      idInstitucional: form.idInstitucional.value,
+      email: form.email.value,
+      password: form.password.value,
+      nombreCompleto: form.nombreCompleto.value,
+      departamento: form.departamento.value,
       rol,
     };
 

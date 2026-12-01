@@ -12,7 +12,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useEspacio } from "../hooks/useEspacio";
 import { TODOS_LOS_REGISTROS } from "../models/Api.types";
 import type { EspacioResponse } from "../models/Espacio.types";
-import { getUsuarios } from "../Services/Auth/usuarios";
+import { getUsuarios } from "../Services/Auth/User";
 
 const MisReservas = () => {
     const [reservaSeleccionada, setReservaSeleccionada] = useState<ReserveResponse | null>(null);
@@ -197,13 +197,6 @@ const MisReservas = () => {
                 )}
             </div>
 
-            <p aria-live="polite">
-                {loading || buscandoUsuario
-                    ? "Actualizando lista de reservas..."
-                    : usuarioNoEncontrado
-                        ? "No se encontró un usuario con ese ID institucional."
-                        : `${totalRecords} ${totalRecords === 1 ? "reserva" : "reservas"}`}
-            </p>
 
             {buscandoUsuario ? (
                 <p role="status">Buscando usuario...</p>
