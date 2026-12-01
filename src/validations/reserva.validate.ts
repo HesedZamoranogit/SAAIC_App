@@ -32,7 +32,7 @@ export const validateReserva = (values: ReservaFormValues, espacio?: EspacioResp
   const esSemestral = values.tipo === TIPO_RESERVA.RecurrenteSemestral;
 
   if (!espacio) errors.idEspacio = 'Selecciona el espacio.';
-  if (!values.responsableEvento.trim()) errors.responsableEvento = 'Selecciona el responsable del evento.';
+  if (!values.responsableEvento.trim()) errors.responsableEvento = 'Ingresa el responsable del evento.';
   if (!values.descripcion.trim()) errors.descripcion = 'Ingresa el motivo del evento.';
 
   if (!values.maximoAsistentes) errors.maximoAsistentes = 'Ingresa los asistentes esperados.';

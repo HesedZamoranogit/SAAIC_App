@@ -26,17 +26,6 @@ export type PerfilResponse = {
   roles: string[];
 };
 
-//Respuesta de GET /Auth/usuarios (UserDto): la API solo devuelve los usuarios activos, ordenados por nombre
-export type UsuarioResponse = {
-  id: string;
-  email: string;
-  nombreCompleto: string;
-  idInstitucional: string;
-  departamento: string | null;
-  active: boolean;
-  roles: string[];
-};
-
 //Usuario autenticado tal como lo usa la aplicacion
 export type SessionUser = {
   id: string;
