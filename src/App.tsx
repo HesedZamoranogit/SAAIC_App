@@ -13,6 +13,7 @@ const MisReservas= lazy(() => import('./pages/MisReservas'));
 const Reportes = lazy(() => import('./pages/Reportes'));
 const Usuarios = lazy(() => import('./pages/Usuarios'));
 const Catalogo = lazy(() => import('./pages/Catalogo'));
+const Asistencia = lazy(() => import('./pages/Asistencia'));
 
 function App() {
 
@@ -35,6 +36,7 @@ function App() {
                   <Route path='/consultar-espacios' element={<Consultar />} />
                   <Route path='/reservas/nueva' element={<NuevaReserva />} />
                   <Route path='/reservas' element={<MisReservas />} />
+                  <Route path='/asistencia' element={<Asistencia />} />
 
                   {/* Solo administrador */}
                   <Route element={<AdminRoute />}>
