@@ -77,6 +77,7 @@ export function useAsistenciasHoy() {
     marcarSalida: (idReserva: number) => marcar(idReserva, "salida"),
     marcando,
     mensaje,
+    limpiarMensaje: () => setMensaje(null),
     errorMarcado,
   };
 }

@@ -5,6 +5,7 @@ import Table, { type Column } from "../ui/Table";
 import { useAsistencias } from "../../hooks/useAsistencias";
 import type { AsistenciaResponse, AsistenciasFiltros } from "../../models/asistencia.type";
 import Select from "../ui/Select";
+import SuccessNotice from "../ui/SuccessNotice";
 import {
   ESTADO_JUSTIFICADA,
   OPCIONES_ESTADO_ASISTENCIA,
@@ -214,7 +215,7 @@ const HistorialAsistencias = ({ idUsuario, mostrarUsuario }: HistorialAsistencia
       </div>
 
       {errorFiltros && <p className="form-error" role="alert">{errorFiltros}</p>}
-      {mensaje && <p className="form-success" role="status">{mensaje}</p>}
+      {mensaje && <SuccessNotice message={mensaje} onDismiss={() => setMensaje(null)} />}
 
       {/* Al refiltrar se deja la tabla anterior visible en lugar de parpadear con "Cargando" */}
       {loading && asistencias.length === 0 ? (

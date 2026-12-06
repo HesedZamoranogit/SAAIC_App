@@ -4,6 +4,7 @@ import EnviarReporteModal from '../components/reporte/EnviarReporteModal';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
+import SuccessNotice from '../components/ui/SuccessNotice';
 import Table, { type Column } from '../components/ui/Table';
 import { useCatalogos } from '../hooks/useCatalogos';
 import { useReporte } from '../hooks/useReporte';
@@ -259,11 +260,7 @@ const Reportes = () => {
                     {formError}
                 </p>
             )}
-            {mensaje && (
-                <p className="form-success" role="status">
-                    {mensaje}
-                </p>
-            )}
+            {mensaje && <SuccessNotice message={mensaje} onDismiss={() => setMensaje(null)} />}
 
             {reporte ? (
                 renderReporte(reporte)

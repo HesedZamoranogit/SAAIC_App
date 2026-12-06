@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import PageHeader from "../components/layout/PageHeader";
 import Button from "../components/ui/Button";
+import SuccessNotice from "../components/ui/SuccessNotice";
 import Tabs from "../components/ui/Tabs";
 import AsistenciaHoy from "../components/asistencia/AsistenciaHoy";
 import ConfiguracionAsistenciaModal from "../components/asistencia/ConfiguracionAsistenciaModal";
@@ -53,7 +54,7 @@ const Asistencia = () => {
         }
       />
 
-      {mensajeConfig && <p className="form-success" role="status">{mensajeConfig}</p>}
+      {mensajeConfig && <SuccessNotice message={mensajeConfig} onDismiss={() => setMensajeConfig(null)} />}
 
       <Tabs label="Asistencia" tabs={tabs} activeId={vistaActiva} onChange={cambiarVista}>
         {vistaActiva === "hoy" ? (

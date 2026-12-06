@@ -1,4 +1,5 @@
 import Button from "../ui/Button";
+import SuccessNotice from "../ui/SuccessNotice";
 import { useAsistenciasHoy } from "../../hooks/useAsistenciasHoy";
 import type { AsistenciaHoyResponse } from "../../models/asistencia.type";
 import { formatHora, tonoEstadoAsistencia } from "./formatoAsistencia";
@@ -55,12 +56,12 @@ const EventoHoy = ({ evento, marcando, deshabilitado, onEntrada, onSalida }: Eve
 
 const AsistenciaHoy = () => {
   //La lista se refresca sola cada minuto (ver useAsistenciasHoy), por eso no hay botón "Actualizar"
-  const { eventos, loading, error, marcarEntrada, marcarSalida, marcando, mensaje, errorMarcado } =
+  const { eventos, loading, error, marcarEntrada, marcarSalida, marcando, mensaje, limpiarMensaje, errorMarcado } =
     useAsistenciasHoy();
 
   return (
     <>
-      {mensaje && <p className="form-success" role="status">{mensaje}</p>}
+      {mensaje && <SuccessNotice message={mensaje} onDismiss={limpiarMensaje} />}
       {errorMarcado && <p className="form-error" role="alert">{errorMarcado}</p>}
 
       {loading && eventos.length === 0 ? (
