@@ -52,3 +52,13 @@ export type RegistrarUsuarioRequest = {
   departamento: string;
   rol: RolSistema;
 };
+
+export type RecuperarPasswordRequest = {
+  email: string;
+};
+
+export type RestablecerPasswordRequest = {
+  email: string;
+  token: string;
+  newPassword: string;
+};

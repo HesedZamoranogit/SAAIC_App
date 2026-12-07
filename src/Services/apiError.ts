@@ -16,7 +16,7 @@ export const getErrorMessage = (error: unknown, fallback = FALLBACK): string => 
 
     //La API responde { message, errors[] } en validaciones y reglas de negocio
     if (data?.message) {
-      const detalle = data.errors?.length ? ` ${data.errors.join(' ')}` : '';
+      const detalle = Array.isArray(data.errors) && data.errors.length ? ` ${data.errors.join(' ')}` : '';
       return `${data.message}${detalle}`;
     }
     if (status >= 500) return 'Ocurrió un error en el servidor. Intenta más tarde.';

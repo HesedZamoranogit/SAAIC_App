@@ -55,7 +55,7 @@ const Sidebar = ({ id, user, open = false, onNavigate, onLogout }: SidebarProps)
         })}
       </nav>
 
-      <UserMenu nombre={user.nombreCompleto} estado="Usuario Activo" onLogout={onLogout} />
+      <UserMenu nombre={user.nombreCompleto} email={user.email} estado="Usuario Activo" onLogout={onLogout} />
     </aside>
   );
 };
